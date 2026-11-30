@@ -98,7 +98,7 @@ final class AppModel: ObservableObject {
     /// Applied to the window directly: `preferredColorScheme(nil)` does not reliably return to the system after an explicit value.
     var windowStyle: UIUserInterfaceStyle { currentMode == .system && !feedForcesDark ? .unspecified : (isDark ? .dark : .light) }
     private var windowScene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first }
-    private var systemAppearanceRegistration: (any UITraitChangeRegistration)?
+    private var systemAppearanceRegistration: Any?
 
     func applyWindowStyle() {
         let style = windowStyle
@@ -112,8 +112,10 @@ final class AppModel: ObservableObject {
         refreshSystemAppearance()
         applyWindowStyle()
         guard systemAppearanceRegistration == nil, let windowScene else { return }
-        systemAppearanceRegistration = windowScene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindowScene, _: UITraitCollection) in
-            self?.refreshSystemAppearance()
+        if #available(iOS 17.0, *) {
+            systemAppearanceRegistration = windowScene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindowScene, _: UITraitCollection) in
+                self?.refreshSystemAppearance()
+            }
         }
     }
 
