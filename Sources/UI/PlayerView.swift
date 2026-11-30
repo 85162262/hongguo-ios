@@ -301,13 +301,27 @@ struct PlayerScreen: View {
     private func commitSlide(to target: Int) {
         let direction: CGFloat = target > session.index ? 1 : -1
         sliding = true; slideTarget = target
-        withAnimation(.easeInOut(duration: 0.32)) { dragOffset = -direction * pageHeight } completion: {
+        let finishSlide = {
             var transaction = Transaction(); transaction.disablesAnimations = true
             withTransaction(transaction) {
                 session.load(index: target, startAt: 0)
                 dragOffset = 0; slideTarget = nil; sliding = false
             }
             if scenePhase != .active { session.suspend() }
+        }
+        let animation = Animation.easeInOut(duration: 0.32)
+        if #available(iOS 17.0, *) {
+            withAnimation(animation, completionCriteria: .logicallyComplete) {
+                dragOffset = -direction * pageHeight
+            } completion: {
+                finishSlide()
+            }
+        } else {
+            withAnimation(animation) { dragOffset = -direction * pageHeight }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 320_000_000)
+                finishSlide()
+            }
         }
     }
 

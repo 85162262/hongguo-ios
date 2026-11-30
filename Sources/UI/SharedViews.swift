@@ -157,7 +157,7 @@ struct HeaderIcon: View {
 
 extension View {
     /// iOS 17 adds value-driven destinations. Keep the same route on iOS 16 using its Boolean form.
-    func navigationDestinationCompat<Item: Hashable, Destination: View>(
+    @ViewBuilder func navigationDestinationCompat<Item: Hashable, Destination: View>(
         item: Binding<Item?>,
         @ViewBuilder destination: @escaping (Item) -> Destination
     ) -> some View {
@@ -173,22 +173,22 @@ extension View {
         }
     }
 
-    func trailingScrollAnchorCompat() -> some View {
+    @ViewBuilder func trailingScrollAnchorCompat() -> some View {
         if #available(iOS 17.0, *) { defaultScrollAnchor(.trailing) }
         else { self }
     }
 
-    func pagingCompat() -> some View {
+    @ViewBuilder func pagingCompat() -> some View {
         if #available(iOS 17.0, *) { scrollTargetBehavior(.paging) }
         else { self }
     }
 
-    func scrollTargetLayoutCompat() -> some View {
+    @ViewBuilder func scrollTargetLayoutCompat() -> some View {
         if #available(iOS 17.0, *) { scrollTargetLayout() }
         else { self }
     }
 
-    func scrollPositionCompat(id: Binding<String?>) -> some View {
+    @ViewBuilder func scrollPositionCompat(id: Binding<String?>) -> some View {
         if #available(iOS 17.0, *) { scrollPosition(id: id, anchor: .top) }
         else { self }
     }
