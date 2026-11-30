@@ -1,5 +1,12 @@
 import SwiftUI
 
+private struct ImmersivePageOffsetsKey: PreferenceKey {
+    static var defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, next in next })
+    }
+}
+
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var library: LibraryStore
@@ -26,9 +33,9 @@ struct HomeView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task { if loader.dramas.isEmpty { load(reset: true) } }
-        .onChange(of: feed) { _, _ in load(reset: true) }
+        .onChange(of: feed) { _ in load(reset: true) }
         // Login, logout or switching account changes whose feed 猜你喜欢 shows.
-        .onChange(of: account.guessOwner) { _, _ in if feed == "guess" { load(reset: true) } }
+        .onChange(of: account.guessOwner) { _ in if feed == "guess" { load(reset: true) } }
     }
 
     private var refreshButton: some View {
@@ -61,7 +68,7 @@ struct HomeView: View {
     private var feedSelector: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 9) { ForEach(feeds, id: \.0) { value, name in ChoiceChip(title: name, selected: feed == value) { feed = value } } }
-        }.defaultScrollAnchor(.trailing)
+        }.trailingScrollAnchorCompat()
     }
 
     private func featured(_ drama: Drama) -> some View {
@@ -146,14 +153,22 @@ private struct ImmersiveFeed: View {
                                               roomy: outer.size.height + insets.top + insets.bottom >= 640, preview: preview)
                                     .frame(width: outer.size.width + insets.leading + insets.trailing,
                                            height: outer.size.height + insets.top + insets.bottom)
+                                    .background(GeometryReader { page in
+                                        Color.clear.preference(key: ImmersivePageOffsetsKey.self,
+                                                               value: [drama.id: page.frame(in: .global).minY])
+                                    })
                                     .id(drama.id)
                             }
-                        }.scrollTargetLayout()
+                        }.scrollTargetLayoutCompat()
                     }
-                    .scrollTargetBehavior(.paging)
+                    .pagingCompat()
                     .scrollIndicators(.hidden)
                     // Anchored at the top so folding or unfolding iPhone Duo keeps the current page whole after the resize.
-                    .scrollPosition(id: $current, anchor: .top)
+                    .scrollPositionCompat(id: $current)
+                    .onPreferenceChange(ImmersivePageOffsetsKey.self) { offsets in
+                        guard #unavailable(iOS 17.0), let nearest = offsets.min(by: { abs($0.value) < abs($1.value) }) else { return }
+                        if current != nearest.key { current = nearest.key }
+                    }
                     .ignoresSafeArea()
                     .accessibilityIdentifier("immersive_feed")
                     if isLast, let banner { endBanner(banner).padding(.top, insets.top + 64) }
@@ -162,14 +177,14 @@ private struct ImmersiveFeed: View {
                 topBar.padding(.top, insets.top).padding(.leading, insets.leading).padding(.trailing, insets.trailing)
             }.ignoresSafeArea()
         }
-        .onChange(of: current) { _, _ in prefetch(); syncPreview() }
-        .onChange(of: loader.dramas.first?.id) { _, _ in current = loader.dramas.first?.id; syncPreview() }
+        .onChange(of: current) { _ in prefetch(); syncPreview() }
+        .onChange(of: loader.dramas.first?.id) { _ in current = loader.dramas.first?.id; syncPreview() }
         // Only the visible, foreground feed plays: pushing a page, switching tab, opening the full player or
         // backgrounding releases the preview, and coming back starts the current page again.
         .onAppear { visible = true; model.feedOnScreen = true; syncPreview() }
         .onDisappear { visible = false; model.feedOnScreen = false; model.refreshSystemAppearance(); preview.stop() }
-        .onChange(of: model.playback == nil) { _, _ in syncPreview() }
-        .onChange(of: scenePhase) { _, _ in syncPreview() }
+        .onChange(of: model.playback == nil) { _ in syncPreview() }
+        .onChange(of: scenePhase) { _ in syncPreview() }
     }
 
     private func syncPreview() {

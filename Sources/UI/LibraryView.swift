@@ -29,7 +29,7 @@ struct LibraryView: View {
                 }
             }.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 20)
         }.navigationTitle(model.appearance == .immersive ? "追剧" : "片单").appBackground(model.appearance).tabRoot(model.appearance)
-            .onChange(of: showsAccount) { _, _ in editing = false }
+            .onChange(of: showsAccount) { _ in editing = false }
     }
 }
 
@@ -50,7 +50,7 @@ struct LocalLibraryGrid: View {
                 }
                 if !entries.isEmpty { Text("收藏与历史各最多保留 200 部，仅保存在这台设备。\n卸载应用会移除本机记录。").font(.caption).lineSpacing(4).foregroundStyle(model.appearance.muted).padding(.top, 12) }
         }
-        .onChange(of: entries.isEmpty) { _, empty in if empty { editing = false } }
+        .onChange(of: entries.isEmpty) { empty in if empty { editing = false } }
     }
 
     private func libraryCell(_ entry: LibraryEntry) -> some View {
@@ -109,7 +109,7 @@ struct PlayHistoryView: View {
         }
         .appBackground(model.appearance).navigationTitle("播放历史").navigationBarTitleDisplayMode(.inline).secondaryPage()
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if !showsAccount { LocalLibraryActions(favorites: false, editing: $editing) } } }
-        .onChange(of: showsAccount) { _, _ in editing = false }
+        .onChange(of: showsAccount) { _ in editing = false }
     }
 }
 

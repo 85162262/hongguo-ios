@@ -15,7 +15,7 @@ enum UpdateRoute: String, CaseIterable, Identifiable, Sendable {
     var sourceURL: URL {
         let filename: String
         switch self { case .ghProxy: filename = "source-cn.json"; case .ghfast: filename = "source-cn-backup.json"; default: filename = "source.json" }
-        return URL(string: prefix + "https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/" + filename)!
+        return URL(string: prefix + "https://raw.githubusercontent.com/85162262/hongguo-ios/main/distribution/" + filename)!
     }
 }
 
@@ -58,7 +58,7 @@ enum UpdateError: LocalizedError {
 }
 
 enum UpdateRules {
-    static let manifestURL = URL(string: "https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/update.json")!
+    static let manifestURL = URL(string: "https://raw.githubusercontent.com/85162262/hongguo-ios/main/distribution/update.json")!
     static let maximumManifestBytes = 64 * 1024
     static let maximumIPABytes = 512 * 1024 * 1024
 

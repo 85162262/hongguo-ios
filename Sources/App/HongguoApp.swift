@@ -26,10 +26,10 @@ struct RootView: View {
         .overlay { openingOverlay }
         .alert("暂时无法播放", isPresented: openErrorVisible) { Button("好") { model.openError = nil } } message: { Text(model.openError ?? "") }
         .sheet(isPresented: $welcomeVisible, onDismiss: { hasChosenTheme = true }) { themeWelcome }
-        .onChange(of: model.windowStyle) { _, _ in model.applyWindowStyle() }
+        .onChange(of: model.windowStyle) { _ in model.applyWindowStyle() }
         .onAppear { model.startAppearanceTracking(); if !hasChosenTheme { pendingTheme = model.theme; welcomeVisible = true } }
-        .onChange(of: systemScheme) { _, _ in model.refreshSystemAppearance() }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: systemScheme) { _ in model.refreshSystemAppearance() }
+        .onChange(of: scenePhase) { phase in
             if phase != .active { library.flush() }
             else { model.startAppearanceTracking(); AccountService.shared.resumePendingUploads() }
         }

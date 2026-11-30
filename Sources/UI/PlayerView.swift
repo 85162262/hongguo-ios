@@ -105,7 +105,7 @@ struct PlayerScreen: View {
             GeometryReader { full in
                 pages(height: full.size.height)
                     .onAppear { pageHeight = max(full.size.height, 1); landscape = full.size.width > full.size.height }
-                    .onChange(of: full.size) { _, size in pageHeight = max(size.height, 1); landscape = size.width > size.height }
+                    .onChange(of: full.size) { size in pageHeight = max(size.height, 1); landscape = size.width > size.height }
             }.background(.black).ignoresSafeArea().allowsHitTesting(false)
         }
         .preferredColorScheme(.dark).statusBarHidden(landscape).persistentSystemOverlays(landscape && chromeHidden ? .hidden : .automatic)
@@ -121,30 +121,30 @@ struct PlayerScreen: View {
             .onDisappear { session.stop(); surface.unbind(); InterfaceOrientationLock.lock(InterfaceOrientationLock.free, rotate: false) }
             // Only a real move to the background pauses: an episode that is playing then goes on in the small window
             // (the system starts it as the app leaves), and anything else stops as before.
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { phase in
                 guard phase == .background, !surface.pipActive, !surface.pipStarting else { return }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(700))
                     if UIApplication.shared.applicationState == .background, !surface.pipActive, !surface.pipStarting { session.suspend() }
                 }
             }
-            .onChange(of: landscape) { _, _ in cleanScreen = false }
+            .onChange(of: landscape) { _ in cleanScreen = false }
             // An episode that changes mid-drag (autoplay at the end of a 2× hold, for example) ends that drag. The
             // gesture view's own cancellation can arrive during a view update, where its state change is dropped.
-            .onChange(of: session.index) { _, _ in if seekDragStart != nil { seekDragCancelled(); seekDragAbandoned = true } }
+            .onChange(of: session.index) { _ in if seekDragStart != nil { seekDragCancelled(); seekDragAbandoned = true } }
             // In full screen the controls step aside after a few seconds of playback.
             .task(id: autoHideKey) {
                 guard landscape, !cleanScreen, session.isPlaying, !session.scrubbing, !episodesVisible, !speedsVisible, !detailVisible else { return }
                 try? await Task.sleep(for: .seconds(4))
                 if !Task.isCancelled { cleanScreen = true }
             }
-            .onChange(of: episodesVisible) { _, shown in if shown { session.endHold() } }
-            .onChange(of: speedsVisible) { _, shown in if shown { session.endHold() } }
-            .onChange(of: session.app.preloadNext) { _, _ in session.preferencesChanged() }
+            .onChange(of: episodesVisible) { shown in if shown { session.endHold() } }
+            .onChange(of: speedsVisible) { shown in if shown { session.endHold() } }
+            .onChange(of: session.app.preloadNext) { _ in session.preferencesChanged() }
             // Anything the viewer has to act on brings the controls back: an error, the end of the last episode, a pause they did not ask for.
-            .onChange(of: session.error) { _, error in if error != nil { cleanScreen = false } }
-            .onChange(of: session.endMessage) { _, message in if message != nil { cleanScreen = false } }
-            .onChange(of: session.isPlaying) { _, playing in
+            .onChange(of: session.error) { error in if error != nil { cleanScreen = false } }
+            .onChange(of: session.endMessage) { message in if message != nil { cleanScreen = false } }
+            .onChange(of: session.isPlaying) { playing in
                 if !playing, !session.buffering, !session.preparing, session.rendered, !dragging, !sliding { cleanScreen = false }
             }
     }

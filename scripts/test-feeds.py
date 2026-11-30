@@ -27,7 +27,7 @@ class FeedTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="hongguo-feed-tests-")
         self.root = Path(self.temporary.name)
-        self.config = {"version": "0.1.1", "build": 2, "repository": "OOIUa/hongguo-ios", "minimumOSVersion": "17.0", "releaseNotes": ["合成发布测试"]}
+        self.config = {"version": "0.1.1", "build": 2, "repository": "85162262/hongguo-ios", "minimumOSVersion": "16.0", "releaseNotes": ["合成发布测试"]}
         self.config_path = self.root / "Release.json"
         self.config_path.write_text(json.dumps(self.config), encoding="utf-8")
         self.output = self.root / "distribution"
@@ -38,9 +38,9 @@ class FeedTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def package(self, changes=None, *, signature=False, profile=False, signature_directory=False, platform=2, deployment=17 << 16, corrupt_path=False):
+    def package(self, changes=None, *, signature=False, profile=False, signature_directory=False, platform=2, deployment=16 << 16, corrupt_path=False):
         info = {"CFBundleIdentifier": feeds.BUNDLE_ID, "CFBundleShortVersionString": "0.1.1", "CFBundleVersion": "2",
-                "MinimumOSVersion": "17.0", "CFBundleSupportedPlatforms": ["iPhoneOS"], "CFBundleExecutable": "Hongguo"}
+                "MinimumOSVersion": "16.0", "CFBundleSupportedPlatforms": ["iPhoneOS"], "CFBundleExecutable": "Hongguo"}
         info.update(changes or {})
         command = struct.pack("<6I", 0x32, 24, platform, deployment, 0, 0)
         if signature:
@@ -71,13 +71,13 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(update["build"], 2)
         self.assertNotIn("channel", update)
         self.assertTrue(report["unsigned"])
-        direct = "https://github.com/OOIUa/hongguo-ios/releases/download/v0.1.1/Hongguo-iOS-0.1.1-unsigned.ipa"
+        direct = "https://github.com/85162262/hongguo-ios/releases/download/v0.1.1/Hongguo-iOS-0.1.1-unsigned.ipa"
         for filename, prefix in [("source.json", ""), ("source-cn.json", "https://gh-proxy.com/"), ("source-cn-backup.json", "https://ghfast.top/")]:
             source = json.loads((self.output / filename).read_text())
             app = source["apps"][0]
             self.assertEqual(app["downloadURL"], prefix + direct)
-            self.assertEqual(source["sourceURL"], prefix + "https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/" + filename)
-            self.assertEqual(app["iconURL"], prefix + "https://raw.githubusercontent.com/OOIUa/hongguo-ios/v0.1.1/distribution/icon.png")
+            self.assertEqual(source["sourceURL"], prefix + "https://raw.githubusercontent.com/85162262/hongguo-ios/main/distribution/" + filename)
+            self.assertEqual(app["iconURL"], prefix + "https://raw.githubusercontent.com/85162262/hongguo-ios/v0.1.1/distribution/icon.png")
             for key in ("version", "build", "minimumOSVersion", "sha256"):
                 self.assertEqual(app[key], update[key])
             self.assertEqual(int(app["size"]), update["size"])
@@ -90,8 +90,8 @@ class FeedTests(unittest.TestCase):
         stable_bytes = {name: (self.output / name).read_bytes() for name in feeds.GENERATED}
         tag = "v0.1.1-beta.2"
         staging = self.root / "beta-attachments"
-        assets = f"https://github.com/OOIUa/hongguo-ios/releases/download/{tag}/"
-        icon = f"https://raw.githubusercontent.com/OOIUa/hongguo-ios/{tag}/distribution/icon.png"
+        assets = f"https://github.com/85162262/hongguo-ios/releases/download/{tag}/"
+        icon = f"https://raw.githubusercontent.com/85162262/hongguo-ios/{tag}/distribution/icon.png"
         with mock.patch.object(feeds, "ROOT", self.root):
             options = {"tag": tag, "use_codesign": False}
             feeds.generate(self.config_path, self.ipa, staging, **options)
@@ -148,7 +148,7 @@ class FeedTests(unittest.TestCase):
         self.assertEqual({path.name for path in self.output.iterdir()}, {"icon.png"})
 
     def test_metadata_drift_is_rejected(self):
-        for changes in [{"CFBundleShortVersionString": "0.1.0"}, {"CFBundleVersion": "1"}, {"MinimumOSVersion": "16.0"},
+        for changes in [{"CFBundleShortVersionString": "0.1.0"}, {"CFBundleVersion": "1"}, {"MinimumOSVersion": "17.0"},
                         {"CFBundleIdentifier": "invalid.bundle"}, {"CFBundleSupportedPlatforms": ["iPhoneSimulator"]}]:
             with self.subTest(changes=changes):
                 self.package(changes)
@@ -164,7 +164,7 @@ class FeedTests(unittest.TestCase):
                     self.generate()
 
     def test_bad_archive_traversal_and_binary_target_are_rejected(self):
-        for options in [{"corrupt_path": True}, {"platform": 7}, {"deployment": 16 << 16}]:
+        for options in [{"corrupt_path": True}, {"platform": 7}, {"deployment": 17 << 16}]:
             with self.subTest(options=options):
                 self.package(**options)
                 with self.assertRaises(feeds.ValidationError):

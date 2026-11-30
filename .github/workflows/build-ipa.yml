@@ -1,0 +1,30 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify iPhone IPA
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          bash scripts/test-updates.sh
+          python3 scripts/test-feeds.py
+          bash scripts/build-unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hongguo-iOS-16-Compatible
+          path: |
+            dist/*.ipa
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 30

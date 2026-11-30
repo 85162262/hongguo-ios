@@ -24,7 +24,7 @@ struct RankView: View {
             }.padding(16)
         }
         .appBackground(model.appearance).navigationTitle("榜单").navigationBarTitleDisplayMode(.inline).secondaryPage()
-        .onChange(of: board) { _, _ in reset() }
+        .onChange(of: board) { _ in reset() }
         .onAppear { if entries.isEmpty && !loading { reset() } }
         .onDisappear { request?.cancel(); loading = false }
     }

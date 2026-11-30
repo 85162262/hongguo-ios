@@ -156,6 +156,43 @@ struct HeaderIcon: View {
 }
 
 extension View {
+    /// iOS 17 adds value-driven destinations. Keep the same route on iOS 16 using its Boolean form.
+    func navigationDestinationCompat<Item: Hashable, Destination: View>(
+        item: Binding<Item?>,
+        @ViewBuilder destination: @escaping (Item) -> Destination
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            navigationDestination(item: item, destination: destination)
+        } else {
+            navigationDestination(isPresented: Binding(
+                get: { item.wrappedValue != nil },
+                set: { if !$0 { item.wrappedValue = nil } }
+            )) {
+                if let value = item.wrappedValue { destination(value) }
+            }
+        }
+    }
+
+    func trailingScrollAnchorCompat() -> some View {
+        if #available(iOS 17.0, *) { defaultScrollAnchor(.trailing) }
+        else { self }
+    }
+
+    func pagingCompat() -> some View {
+        if #available(iOS 17.0, *) { scrollTargetBehavior(.paging) }
+        else { self }
+    }
+
+    func scrollTargetLayoutCompat() -> some View {
+        if #available(iOS 17.0, *) { scrollTargetLayout() }
+        else { self }
+    }
+
+    func scrollPositionCompat(id: Binding<String?>) -> some View {
+        if #available(iOS 17.0, *) { scrollPosition(id: id, anchor: .top) }
+        else { self }
+    }
+
     func appBackground(_ theme: ThemeColors) -> some View { self.background(theme.background.ignoresSafeArea()).toolbarBackground(theme.background, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar) }
     /// Pages pushed from 我的 (settings, account) cover the tab bar, like Android's full-screen settings.
     func secondaryPage() -> some View { self.toolbar(.hidden, for: .tabBar) }

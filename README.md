@@ -8,35 +8,19 @@
 
 基于 SwiftUI 与 AVFoundation 构建的原生 iOS 短剧客户端。<br>请求签名、媒体解密、缓存与播放均在本机完成，无需部署服务器或配置 API key。
 
-[![Release](https://img.shields.io/github/v/release/OOIUa/hongguo-ios?label=Release&color=F15A2B)](https://github.com/OOIUa/hongguo-ios/releases/latest) [![iOS](https://img.shields.io/badge/iOS-17.0%2B-000000?logo=apple&logoColor=white)](#下载与安装) [![UI](https://img.shields.io/badge/UI-SwiftUI-F05138?logo=swift&logoColor=white)](#功能一览) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/85162262/hongguo-ios?label=Release&color=F15A2B)](https://github.com/85162262/hongguo-ios/releases/latest) [![iOS](https://img.shields.io/badge/iOS-16.0%2B-000000?logo=apple&logoColor=white)](#下载与安装) [![UI](https://img.shields.io/badge/UI-SwiftUI-F05138?logo=swift&logoColor=white)](#功能一览) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue)](LICENSE)
 
-[**添加全能签源**](#全能签在线源) · [下载 IPA](https://github.com/OOIUa/hongguo-ios/releases/latest) · [功能一览](#功能一览) · [源码构建](#源码构建) · [反馈问题](https://github.com/OOIUa/hongguo-ios/issues)
+[**下载构建 IPA**](https://github.com/85162262/hongguo-ios/actions/workflows/build-ipa.yml) · [功能一览](#功能一览) · [源码构建](#源码构建) · [反馈问题](https://github.com/85162262/hongguo-ios/issues)
 
 </div>
 
 ## 下载与安装
 
-发布的是 **无签名 IPA**（iPhone arm64，iOS 17.0 及以上），需要用你自己的签名工具签名后安装。
-
-### 全能签在线源
-
-推荐方式：在全能签的「软件源」中添加下面任一地址，之后有新版本会在源里直接显示。三条线路对应同一个 IPA，选当前网络能访问的即可。
-
-| 线路 | 软件源地址 |
-| --- | --- |
-| 官方 GitHub | `https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/source.json` |
-| 加速一 gh-proxy | `https://gh-proxy.com/https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/source-cn.json` |
-| 加速二 ghfast | `https://ghfast.top/https://raw.githubusercontent.com/OOIUa/hongguo-ios/main/distribution/source-cn-backup.json` |
-
-加速线路由第三方提供，可用性取决于当地网络；连不上时换一条，或切回官方直连。源格式参考[全能签官方源](https://qnq.nuosike.cn/)。
-
-### 手动下载
-
-在 [GitHub Releases](https://github.com/OOIUa/hongguo-ios/releases/latest) 下载 `Hongguo-iOS-<版本>-unsigned.ipa`，同页附有 SHA-256 校验文件和对应源码。
+此副本通过 [Build unsigned iOS IPA 工作流](https://github.com/85162262/hongguo-ios/actions/workflows/build-ipa.yml) 构建无签名 IPA（iPhone arm64，最低 iOS 16.0）。打开最近一次成功的运行，下载 `Hongguo-iOS-16-Compatible` artifact，然后使用你自己的签名工具签名安装。此工作流上传构建 artifact，不会自动发布 GitHub Release。
 
 > **已安装旧版？** 覆盖安装即可保留收藏、历史与续播位置。签名时保持相同的 Bundle ID 和兼容的签名配置，否则系统会当成新应用，本机数据和账号登录无法恢复。
 
-应用内「我的 → 设置 → 检查更新与全能签源」也能检查新版本：可切换官方与加速线路，下载后核对版本、大小和 SHA-256，再导出给你的签名工具。应用无法自行安装无签名包。
+无签名包不能自行安装。发布 GitHub Release 后，应用内「我的 → 设置 → 检查更新与全能签源」才会有可用的更新清单。
 
 ## 功能一览
 
@@ -75,7 +59,7 @@
 
 ## 源码构建
 
-需要完整 Xcode 及 **iOS 27.1 或更新的 SDK**（`Configuration/Release.json` 的 `minimumBuildSDK`），旧 SDK 构建的包在 iPhone Duo 展开后会按普通 iPhone 尺寸加黑边显示，构建脚本会直接拒绝。部署最低版本 iOS 17.0，无外部 Swift Package 依赖。
+需要完整 Xcode 及 **iOS 27.1 或更新的 SDK**（`Configuration/Release.json` 的 `minimumBuildSDK`），旧 SDK 构建的包在 iPhone Duo 展开后会按普通 iPhone 尺寸加黑边显示，构建脚本会直接拒绝。部署最低版本 iOS 16.0；在 iOS 16 上沉浸暗场仍可上下滑动浏览，但没有 iOS 17 的系统分页吸附效果。无外部 Swift Package 依赖。
 
 ```sh
 bash scripts/build-unsigned.sh
@@ -128,10 +112,10 @@ bash scripts/test-progressive-live.sh --live
 
 ## Star History
 
-<a href="https://www.star-history.com/#OOIUa/hongguo-ios&Date">
+<a href="https://www.star-history.com/#85162262/hongguo-ios&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=OOIUa/hongguo-ios&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=OOIUa/hongguo-ios&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=OOIUa/hongguo-ios&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=85162262/hongguo-ios&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=85162262/hongguo-ios&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=85162262/hongguo-ios&type=Date" />
   </picture>
 </a>

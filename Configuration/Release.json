@@ -1,18 +1,22 @@
 {
-  "version": "0.1.33",
-  "build": 34,
-  "repository": "OOIUa/hongguo-ios",
-  "minimumOSVersion": "17.0",
+  "version": "0.1.34",
+  "build": 35,
+  "repository": "85162262/hongguo-ios",
+  "minimumOSVersion": "16.0",
   "minimumBuildSDK": "27.1",
   "releaseNotes": [
+    "最低系统版本调整为 iOS 16.0，支持 iOS 16.7.2。",
+    "兼容 iOS 16 的导航、状态监听与沉浸首页滚动。",
     "修复匿名设备未激活且播放请求缺少完整设备信息，导致取源返回空响应、无法起播的问题。",
     "优化播放请求签名，对齐官方客户端当前的设备信息格式。"
   ],
   "releaseNotesSections": {
     "优化": [
+      "兼容 iOS 16 的导航、状态监听与沉浸首页滚动。",
       "优化播放请求签名，对齐官方客户端当前的设备信息格式。"
     ],
     "修复": [
+      "最低系统版本调整为 iOS 16.0，支持 iOS 16.7.2。",
       "修复匿名设备未激活且播放请求缺少完整设备信息，导致取源返回空响应、无法起播的问题。"
     ]
   }
